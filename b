@@ -199,35 +199,62 @@ cat zad19.dec && echo ""
 ZADANIE 21.
 Wygeneruj parę kluczy RSA o długości 2048 bitów. Zapisz klucz prywatny do priv21.pem, a klucz publiczny
 do pub21.pem. Wyświetl informacje o kluczu publicznym.
-
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out priv21.pem
+openssl pkey -in priv21.pem -pubout -out pub21.pem
+openssl pkey -pubin -in pub21.pem -text -noout
+cat pub21.pem
 
 ZADANIE 22.
 Wygeneruj parę kluczy EC z wykorzystaniem krzywej prime256v1. Zapisz klucz prywatny w pliku
 priv22.pem, a publiczny w pub22.pem. Wyświetl parametry klucza publicznego.
-
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1 -out priv22.pem
+openssl pkey -in priv22.pem -pubout -out pub22.pem
+openssl pkey -pubin -in pub22.pem -text -noout
 
 ZADANIE 23.
 Wygeneruj parę kluczy RSA o długości 4096 bitów. Zapisz klucz prywatny do priv23.pem, a klucz publiczny
 do pub23.pem.
 Zapisz słowo INFORMATYKA do pliku tekst23.txt. Zaszyfruj jego zawartość kluczem publicznym RSA,
 wykorzystując padding OAEP. Zapisz szyfrogram do zad23.enc.
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out priv23.pem
+openssl pkey -in priv23.pem -pubout -out pub23.pem
+echo -n "INFORMATYKA" > tekst23.txt
+cat tekst23.txt && echo ""
+openssl pkeyutl -encrypt -inkey pub23.pem -pubin -pkeyopt rsa_padding_mode:oaep -in tekst23.txt -out zad23.enc
+ls -la zad23.enc
+
+Z zajęć:
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out priv23.pem
+openssl pkey -in priv23.pem -pubout -out pub23.pem
+echo -n "INFORMATYKA" > tekst23.txt
+openssl pkeyutl -encrypt -pubin -inkey pub23.pem -in tekst23.txt -out zad23.enc -pkeyopt rsa_padding_mode:oaep
 
 
 ZADANIE 24.
 Odszyfruj plik zad23.enc za pomocą klucza prywatnego RSA priv23.pem. Zapisz odzyskany tekst do pliku
 zad23.dec i wyświetl jego zawartość.
+openssl pkeyutl -decrypt -inkey priv23.pem -pkeyopt rsa_padding_mode:oaep -in zad23.enc -out zad23.dec
 
+openssl pkeyutl -decrypt -inkey priv23.pem -in zad23.enc -out zad23.dec -pkeyopt rsa_padding_mode:oaep
+cat zad23.dec
 
 ZADANIE 25.
 Wygeneruj parę kluczy RSA o długości 1024 bitów. Zapisz klucz prywatny do priv24.pem, a klucz publiczny
 do pub24.pem.
 Zapisz słowo UMCS do pliku tekst24.txt. Zaszyfruj jego zawartość kluczem publicznym RSA, wykorzystując
 padding OAEP. Zapisz szyfrogram do zad24.enc.
-
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:1024 -out priv24.pem
+openssl pkey -in priv24.pem -pubout -out pub24.pem
+echo -n "UMCS" > tekst24.txt
+cat tekst24.txt && echo ""
+openssl pkeyutl -encrypt -inkey pub24.pem -pubin -pkeyopt rsa_padding_mode:oaep -in tekst24.txt -out zad24.enc
+ls -la zad24.enc
 
 ZADANIE 26.
 Odszyfruj plik zad24.enc za pomocą klucza prywatnego RSA priv24.pem. Zapisz odzyskany tekst do pliku
 zad24.dec i wyświetl jego zawartość.
+openssl pkeyutl -decrypt -inkey priv24.pem -pkeyopt rsa_padding_mode:oaep -in zad24.enc -out zad24.dec
+cat zad24.dec && echo ""
 
 
 ZADANIE 27.
@@ -236,11 +263,132 @@ publiczny do pliku pub27.pem.
 Zapisz słowo INFORMATYKA do pliku word27.txt.
 Podpisz zawartość pliku word27.txt za pomocą klucza prywatnego RSA, wykorzystując algorytm SHA-256
 oraz padding RSA-PSS. Ustaw długość soli na 32 bajty. Zapisz podpis do pliku signature27.bin.
-
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out priv27.pem
+openssl pkey -in priv27.pem -pubout -out pub27.pem
+echo -n "INFORMATYKA" > word27.txt
+cat word27.txt && echo ""
+openssl dgst -sha256 -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:32 -sign priv27.pem -out signature27.bin word27.txt
+ls -la signature27.bin
 
 ZADANIE 28.
 Zweryfikuj podpis z pliku signature27.bin za pomocą klucza publicznego pub27.pem, używając tych samych
 parametrów RSA-PSS jak w zadaniu 27.
+openssl dgst -sha256 -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:32 -verify pub27.pem -signature signature27.bin word27.txt
 
 ZADANIE 29.
 Za pomocą hashcat złam hash MD5: 5f4dcc3b5aa765d61d8327deb882cf99
+echo -n "5f4dcc3b5aa765d61d8327deb882cf99" > hash29.txt
+hashcat -m 0 -a 0 hash29.txt rockyou.txt
+hashcat -m 0 -a 0 hash29.txt rockyou.txt --show
+
+ZADANIE 30.
+Za pomocą hashcat złam hash SHA-512:
+f2a46a9101d3b65c419c98a9ffe73c154196bc3e87379491746cf5a70ee0b5e4d308b27b28f77960582d8ff8
+8ab7c3c4930860436bf05d6d5517c8e3f9efb8e5
+echo -n "f2a46a9101d3b65c419c98a9ffe73c154196bc3e87379491746cf5a70ee0b5e4d308b27b28f77960582d8ff88ab7c3c4930860436bf05d6d5517c8e3f9efb8e5" > hash30.txt
+cat hash30.txt && echo ""
+hashcat -m 1700 -a 0 hash30.txt rockyou.txt
+hashcat -m 1700 -a 0 hash30.txt rockyou.txt --show
+
+ZADANIE 31.
+Wygeneruj parę kluczy GPG z wykorzystaniem algorytmu RSA. Wyeksportuj klucz publiczny do pliku
+pub31.key, a klucz prywatny do pliku priv31.key.
+gpg --batch --passphrase '' --quick-generate-key "zad31 <zad31@umcs.pl>" rsa3072 cert,sign,encr never
+gpg --armor --export "zad31@umcs.pl" > pub31.key
+gpg --armor --export-secret-keys "zad31@umcs.pl" > priv31.key
+cat pub31.key
+
+Jak to wygląda w praktyce (dla zadania 31)
+Bash
+gpg --full-generate-key
+Kreator po kolei zapyta Cię o kilka rzeczy:
+
+Rodzaj klucza: wybierasz np. 1 (RSA and RSA)
+
+Długość klucza: wpisujesz np. 3072 (lub 2048 / 4096)
+
+Ważność klucza: wpisujesz 0 (klucz nigdy nie wygasa) i potwierdzasz (y)
+
+Dane użytkownika (UID): podajesz imię/nazwę (np. zad31), adres e-mail (zad31@umcs.pl) oraz opcjonalny komentarz, a potem zatwierdzasz (O — Okay)
+
+Hasło (passphrase): możesz wpisać hasło albo zostawić puste (klikając Enter i potwierdzając), żeby później nie pytało o hasło przy operacjach
+
+Weryfikacja: Po zakończeniu kreatora wpisz gpg --list-keys zad31@umcs.pl, aby zobaczyć wygenerowany klucz w bazie GPG.
+
+ZADANIE 32.
+Wygeneruj parę kluczy GPG z wykorzystaniem algorytmu DSA. Wyeksportuj klucz publiczny do pliku
+pub32.key, a klucz prywatny do pliku priv32.key.
+gpg --batch --passphrase '' --quick-generate-key "zad32 <zad32@umcs.pl>" dsa2048 sign never
+gpg --armor --export "zad32@umcs.pl" > pub32.key
+gpg --armor --export-secret-keys "zad32@umcs.pl" > priv32.key
+cat pub32.key
+
+
+ZADANIE 33.
+Zapisz słowo INFORMATYKA do pliku word33.txt.
+Zaszyfruj plik word33.txt za pomocą programu GPG, używając klucza publicznego pub33.key. Zapisz
+zaszyfrowany plik jako word33.gpg. Plik pub33.key znajdziesz na kampusie.
+echo -n "INFORMATYKA" > word33.txt
+cat word33.txt && echo ""
+gpg --import pub33.key
+gpg --encrypt --recipient "<adres_email_lub_uid_z_pub33.key>" --output word33.gpg word33.txt
+ls -la word33.gpg
+
+echo -n "INFORMATYKA" > word33.txt && cat word33.txt && echo ""
+gpg --import pub33.key
+gpg --output word33.gpg --encrypt --recipient "<adres_lub_uid_z_pub33.key>" word33.txt
+ZADANIE 34.
+Odszyfruj plik word33.gpg za pomocą programu GPG, wykorzystując klucz prywatny zapisany w pliku
+priv33.key. Zapisz odszyfrowaną zawartość do pliku word33_odszyfrowany.txt. Sprawdź, czy odszyfrowana
+wiadomość jest zgodna z oryginalną zawartością pliku word33.txt.
+gpg --import priv33.key
+gpg --decrypt --output word33_odszyfrowany.txt word33.gpg
+cat word33_odszyfrowany.txt && echo "" && diff -u word33.txt word33_odszyfrowany.txt
+
+ZADANIE 35.
+Zapisz tekst UMCS do pliku word35.txt. Zaszyfruj plik algorytmem AES-256 przy użyciu programu GPG i
+zapisz wynik jako word35.gpg.
+echo -n "UMCS" > word35.txt
+cat word35.txt && echo ""
+gpg --symmetric --cipher-algo AES256 --output word35.gpg word35.txt
+ls -la word35.gpg
+
+ZADANIE 36.
+Następnie odszyfruj plik word35.gpg do pliku word35_odszyfrowany.txt i sprawdź, czy operacja zakończyła
+się poprawnie.
+gpg --decrypt --output word35_odszyfrowany.txt word35.gpg
+cat word35_odszyfrowany.txt && echo "" && diff -u word35.txt word35_odszyfrowany.txt
+
+
+ZADANIE 37. Tworzenie podpisu binarnego
+Wygeneruj parę kluczy GPG z wykorzystaniem algorytmu RSA. Wyeksportuj klucz publiczny do pliku
+pub37.key, a klucz prywatny do pliku priv37.key.
+Zapisz tekst UMCS do pliku word37.txt. Utwórz podpis binarny pliku word37.txt za pomocą programu GPG,
+wykorzystując klucz prywatny priv37.key. Zapisz podpisany plik jako word37.sig.
+
+gpg --batch --passphrase '' --quick-generate-key "zad37 <zad37@umcs.pl>" rsa3072 sign never
+gpg --armor --export "zad37@umcs.pl" > pub37.key
+gpg --armor --export-secret-keys "zad37@umcs.pl" > priv37.key
+
+echo -n "UMCS" > word37.txt
+cat word37.txt && echo ""
+gpg --local-user "zad37@umcs.pl" --output word37.sig --sign word37.txt
+ls -la word37.sig
+
+ZADANIE 38.
+Następnie zweryfikuj podpis z pliku word37.sig i sprawdź zgodność odzyskanej treści z oryginalnym plikiem.
+gpg --output word37_zweryfikowany.txt --decrypt word37.sig
+cat word37_zweryfikowany.txt && echo "" && diff -u word37.txt word37_zweryfikowany.txt
+
+
+ZADANIE 39. Tworzenie podpisu w formacie ASCII
+Wygeneruj parę kluczy GPG z wykorzystaniem algorytmu RSA. Wyeksportuj klucz publiczny do pliku
+pub39.key, a klucz prywatny do pliku priv39.key.
+Zapisz tekst UMCS do pliku word39.txt. Utwórz podpis cyfrowy tego pliku w formacie ASCII za pomocą
+programu GPG, wykorzystując klucz prywatny priv39.key. Zapisz wynik w pliku word39.asc.
+
+
+ZADANIE 40.
+Zweryfikuj podpis z pliku word39.asc. Zapisz odzyskaną treść do pliku word39_weryfikacja.txt i sprawdź jej
+zgodność z oryginalnym plikiem word39.txt.
+
