@@ -465,3 +465,26 @@ gpg — uruchamia program GNU Privacy Guard.
 
 word43.txt — plik wejściowy (UMCS), którego treść trafia do podpisanego pliku.
 
+
+
+
+
+
+
+Aby usunąć kontener z serwera testowego (np. tls3, tls6, tls4, tls5 lub innego z --name), używasz docker rm (albo podman rm). Jeśli kontener jeszcze działa, najpierw go zatrzymujesz albo używasz -f (wymuszenie).
+
+Polecenia do usunięcia kontenera
+Zatrzymanie i usunięcie działającego kontenera (np. tls3):
+
+Bash
+docker stop tls3
+docker rm tls3
+Weryfikacja: Polecenie docker ps -a nie powinno już pokazywać kontenera tls3 na liście.
+
+Szybkie usunięcie od razu (nawet jeśli kontener działa):
+
+Bash
+docker rm -f tls3
+Weryfikacja: W terminalu wróci nazwa kontenera (tls3), a docker ps -a potwierdzi, że zniknął.
+
+Wskazówka na przyszłość przy docker run: Jeśli dodasz flagę --rm (np. docker run --rm -p 8443:443 --name tls3 ...), Docker sam usunie kontener po jego zatrzymaniu lub zakończeniu.
