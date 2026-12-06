@@ -488,3 +488,10 @@ docker rm -f tls3
 Weryfikacja: W terminalu wróci nazwa kontenera (tls3), a docker ps -a potwierdzi, że zniknął.
 
 Wskazówka na przyszłość przy docker run: Jeśli dodasz flagę --rm (np. docker run --rm -p 8443:443 --name tls3 ...), Docker sam usunie kontener po jego zatrzymaniu lub zakończeniu.
+
+
+
+
+Jak to zrobić po koleiPodejrzyj listę kontenerów i ich ID (ciąg liczb/liter):docker ps -a
+Weryfikacja: W pierwszej kolumnie (CONTAINER ID) zobaczysz ciąg znaków, np. 9a37b47542fc, a obok jego nazwę (np. tls3).Usuń kontener po tym ID (np. docker rm -f 9a37b47542fc):docker rm -f <ID_kontenera>
+
