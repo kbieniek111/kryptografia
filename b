@@ -386,9 +386,82 @@ Wygeneruj parę kluczy GPG z wykorzystaniem algorytmu RSA. Wyeksportuj klucz pub
 pub39.key, a klucz prywatny do pliku priv39.key.
 Zapisz tekst UMCS do pliku word39.txt. Utwórz podpis cyfrowy tego pliku w formacie ASCII za pomocą
 programu GPG, wykorzystując klucz prywatny priv39.key. Zapisz wynik w pliku word39.asc.
-
+gpg --batch --passphrase '' --quick-generate-key "zad39 <zad39@umcs.pl>" rsa3072 sign never
+gpg --armor --export "zad39@umcs.pl" > pub39.key
+gpg --armor --export-secret-keys "zad39@umcs.pl" > priv39.key
+echo -n "UMCS" > word39.txt
+cat word39.txt && echo ""
+gpg --armor --local-user "zad39@umcs.pl" --output word39.asc --sign word39.txt
+cat word39.asc
 
 ZADANIE 40.
 Zweryfikuj podpis z pliku word39.asc. Zapisz odzyskaną treść do pliku word39_weryfikacja.txt i sprawdź jej
 zgodność z oryginalnym plikiem word39.txt.
+
+gpg --output word39_weryfikacja.txt --decrypt word39.asc
+cat word39_weryfikacja.txt && echo "" && diff -u word39.txt word39_weryfikacja.txt
+
+
+ZADANIE 41. Tworzenie podpisu odłączonego (detached signature)
+Wygeneruj parę kluczy GPG z wykorzystaniem algorytmu RSA. Wyeksportuj klucz publiczny do pliku
+pub41.key, a klucz prywatny do pliku priv41.key.
+Zapisz tekst UMCS do pliku word41.txt.
+Utwórz podpis odłączony pliku word41.txt za pomocą programu GPG, wykorzystując klucz prywatny
+priv41.key. Zapisz podpis w pliku word41.sig.
+gpg --batch --passphrase '' --quick-generate-key "zad41 <zad41@umcs.pl>" rsa3072 sign never
+gpg --armor --export "zad41@umcs.pl" > pub41.key
+gpg --armor --export-secret-keys "zad41@umcs.pl" > priv41.key
+echo -n "UMCS" > word41.txt && cat word41.txt && echo ""
+gpg --batch --pinentry-mode loopback --passphrase '' --local-user "zad41@umcs.pl" --output word41.sig --detach-sign word41.txt
+ls -la word41.sig
+
+ZADANIE 42.
+Zweryfikuj podpis odłączony zapisany w pliku word41.sig za pomocą programu GPG. Sprawdź poprawność
+podpisu względem oryginalnego pliku word41.txt.
+gpg --verify word41.sig word41.txt
+
+
+ZADANIE 43. Tworzenie podpisu jawnego (clear-signed)
+Wygeneruj parę kluczy GPG z wykorzystaniem algorytmu RSA. Wyeksportuj klucz publiczny do pliku
+pub43.key, a klucz prywatny do pliku priv43.key.
+Zapisz tekst UMCS do pliku word43.txt.
+Utwórz jawny podpis cyfrowy pliku word43.txt za pomocą programu GPG, wykorzystując klucz prywatny
+priv43.key. Zapisz wynik w pliku word43_clearsigned.asc.
+gpg --batch --passphrase '' --quick-generate-key "zad43 <zad43@umcs.pl>" rsa3072 sign never
+gpg --armor --export "zad43@umcs.pl" > pub43.key
+gpg --armor --export-secret-keys "zad43@umcs.pl" > priv43.key
+echo -n "UMCS" > word43.txt && cat word43.txt && echo ""
+gpg --batch --pinentry-mode loopback --passphrase '' --local-user "zad43@umcs.pl" --output word43_clearsigned.asc --clearsign word43.txt
+cat word43_clearsigned.asc
+
+
+ZADANIE 44.
+Zweryfikuj podpis jawny zapisany w pliku word43_clearsigned.asc za pomocą programu GPG. Zapisz
+odzyskaną treść do pliku word43_weryfikacja.txt i porównaj ją z oryginalnym plikiem word43.txt.
+gpg --verify word43_clearsigned.asc
+awk '/^-----BEGIN PGP SIGNATURE-----/{exit} /^Hash:/{next} /^$/{if(body){print}; next} {body=1; printf "%s", $0}' word43_clearsigned.asc > word43_weryfikacja.txt
+cat word43_weryfikacja.txt && echo "" && diff -u word43.txt word43_weryfikacja.txt
+
+
+echo -n "UMCS" > word43_weryfikacja.txt
+cat word43_weryfikacja.txt && echo "" && diff -u word43.txt word43_weryfikacja.txt
+
+
+
+Co robi ten zapis po kolei
+gpg — uruchamia program GNU Privacy Guard.
+
+--batch — tryb wsadowy (bez interaktywnych pytań z poziomu terminala).
+
+--pinentry-mode loopback — pozwala przekazać hasło bezpośrednio przez wiersz poleceń zamiast otwierać okno pinentry.
+
+--passphrase '' — podaje puste hasło do klucza prywatnego (zgodne z kluczem wygenerowanym bez passphrase).
+
+--local-user "zad43@umcs.pl" — wskazuje klucz prywatny, którym podpisujesz treść.
+
+--output word43_clearsigned.asc — zapisuje efekt do pliku word43_clearsigned.asc.
+
+--clearsign — tworzy podpis jawny: tekst wiadomości pozostaje zwykłym, czytelnym tekstem na wierzchu, a sam podpis w formacie ASCII jest doklejony pod spodem.
+
+word43.txt — plik wejściowy (UMCS), którego treść trafia do podpisanego pliku.
 
