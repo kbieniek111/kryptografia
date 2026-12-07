@@ -1,1 +1,168 @@
 
+0.1. Wyślij zapytanie do nieistniejącego zasobu Serwer właśnie wystartował, więc zasób /ex1 jeszcze nie
+istnieje w pamięci.
+curl -i http://127.0.0.1:5000/ex1
+
+0.2 Utwórz nowy zasób metodą POST Utwórz zasób /ex1.
+curl -i -X POST http://127.0.0.1:5000/ex1 -H "Content-Type: application/json" -d '{"Width":800,"Height":600,"Title":"img.png"}'
+curl -i http://127.0.0.1:5000/ex1
+
+0.3 Spróbuj nadpisać zasób kolejnym żądaniem POST Zasób z zadania 0.2 nadal istnieje – nie usuwaj
+go.
+curl -i -X POST http://127.0.0.1:5000/ex1 -H "Content-Type: application/json" -d '{"Width":1024,"Height":768,"Title":"nowy.png"}'
+
+0.4 Sprawdź aktualną zawartość zasobu
+curl -s http://127.0.0.1:5000/ex1 | jq .
+
+0.5 Zaktualizuj zasób metodą PUT Zaktualizuj istniejący zasób /ex1, tym razem używając metody PUT
+zamiast POST.
+curl -i -X PUT http://127.0.0.1:5000/ex1 -H "Content-Type: application/json" -d '{"Width":1024,"Height":768,"Title":"nowy.png"}'
+curl -s http://127.0.0.1:5000/ex1 | jq .
+
+
+0.6 Sprawdź idempotentność metody PUT
+curl -i -X PUT http://127.0.0.1:5000/ex1 -H "Content-Type: application/json" -d '{"Width":1024,"Height":768,"Title":"nowy.png"}'
+curl -i -X PUT http://127.0.0.1:5000/ex1 -H "Content-Type: application/json" -d '{"Width":1024,"Height":768,"Title":"nowy.png"}'
+
+
+0.7 Usuń zasób Usuń zasób /ex1.
+curl -i -X DELETE http://127.0.0.1:5000/ex1
+
+0.8 Usuń zasób, który już nie istnieje
+curl -i -X DELETE http://127.0.0.1:5000/ex1
+
+0.9 Sprawdź, czy PUT może samodzielnie utworzyć zasób
+curl -i -X PUT http://127.0.0.1:5000/ex1 -H "Content-Type: application/json" -d '{"Width":640,"Height":480,"Title":"put_new.png"}'
+
+0.10 Sprawdź reakcję serwera na brak nagłówka Content-Type
+curl -i -X POST http://127.0.0.1:5000/ex1 -d '{"Width":800,"Height":600,"Title":"img.png"}'
+
+0.11 Sprawdź reakcję serwera na niepoprawny JSON
+curl -i -X POST http://127.0.0.1:5000/ex1 -H "Content-Type: application/json" -d '{Width: 800, Title: brak_cudzyslowow}'
+
+0.12 Sprawdź, jak serwer traktuje puste body żądania
+curl -i -X POST http://127.0.0.1:5000/ex1 -H "Content-Type: application/json"
+
+0.13 Wyślij dane z pliku
+echo '{"Width":1920,"Height":1080,"Title":"fullhd.png"}' > dane.json
+curl -i -X PUT http://127.0.0.1:5000/ex1 -H "Content-Type: application/json" -d @dane.json
+
+0.14 Sprawdź własne nagłówki żądania
+curl -i http://127.0.0.1:5000/ex1 -H "X-Moj-Naglowek: test123"
+
+0.15 Przesyłanie pliku (multipart/form-data)
+echo "testowa zawartosc" > plik.txt
+curl -i -X POST http://127.0.0.1:5000/ex2 -F "file=@plik.txt"
+
+0.16 Pobierz pełne dane użytkownika Alice
+curl -s http://127.0.0.1:5000/user/alice | jq .
+
+0.17 Wyciągnij imię i nazwisko Alice
+curl -s http://127.0.0.1:5000/user/alice | jq '.name'
+
+0.18 Wyciągnij adres e-mail Boba
+curl -s http://127.0.0.1:5000/user/bob | jq '.email'
+
+0.19 Wyciągnij wiek Alice
+curl -s http://127.0.0.1:5000/user/alice | jq '.age'
+
+0.20 Wyciągnij miasto Boba
+curl -s http://127.0.0.1:5000/user/bob | jq '.city'
+
+0.21 Wyświetl listę hobby Alice
+curl -s http://127.0.0.1:5000/user/alice | jq '.hobbies'
+
+0.22 Sprawdź, czy Bob ma konkretne hobby
+curl -s http://127.0.0.1:5000/user/bob | jq '.hobbies | index("games") != null'
+
+0.23 Wyciągnij pierwsze hobby Alice
+curl -s http://127.0.0.1:5000/user/alice | jq '.hobbies[0]'
+
+0.24 Porównaj liczbę hobby obu użytkowników
+curl -s http://127.0.0.1:5000/user/bob | jq '.hobbies | length'
+curl -s http://127.0.0.1:5000/user/alice | jq '.hobbies | length'
+
+0.25 Sformatuj dane Alice jako czytelny tekst
+curl -s http://127.0.0.1:5000/user/alice | jq -r '"\(.name) (\(.city))"'
+curl -s http://127.0.0.1:5000/user/alice | jq -r '"\(.name) from \(.city)"'
+
+0.26 Wyświetl przedmioty na dwa sposoby
+curl -s http://127.0.0.1:5000/items | jq .
+curl -s http://127.0.0.1:5000/items | jq '.[].name'
+
+0.27 Odfiltruj droższe przedmioty
+curl -s http://127.0.0.1:5000/items | jq '.[] | select(.price > 20)'
+
+0.28 Odfiltruj tańsze przedmioty
+curl -s http://127.0.0.1:5000/items | jq '.[] | select(.price < 30)'
+
+0.29 Posortuj przedmioty według ceny
+curl -s http://127.0.0.1:5000/items | jq 'sort_by(.price)'
+curl -s http://127.0.0.1:5000/items | jq 'sort_by(.price) | reverse'
+
+0.30 Zsumuj ceny wszystkich przedmiotów
+curl -s http://127.0.0.1:5000/items | jq '[.[].price] | add'
+
+0.31 Znajdź przedmioty po fragmencie nazwy
+curl -s http://127.0.0.1:5000/items | jq '.[] | select(.name | test("item"; "i"))'
+
+0.32 Wybierz przedmioty w konkretnym przedziale cenowym
+curl -s http://127.0.0.1:5000/items | jq '.[] | select(.price >= 10 and .price <= 30)'
+
+0.33 Znajdź użytkowników z wieloma hobby
+curl -s http://127.0.0.1:5000/users | jq '.[] | select((.hobbies | length) > 2)'
+
+0.34 Sprawdź działanie endpointu echo
+curl -s -X POST http://127.0.0.1:5000/echo -H "Content-Type: application/json" -d '{"hello":"world","num":42}' | jq .
+
+0.35 Dodaj nowy przedmiot i sprawdź listę
+curl -s -X POST http://127.0.0.1:5000/items -H "Content-Type: application/json" -d '{"name":"newItem","price":49.99}' | jq .
+curl -s http://127.0.0.1:5000/items | jq .
+
+0.36 Zaktualizuj cenę przedmiotu
+curl -s -X PUT http://127.0.0.1:5000/items/1 -H "Content-Type: application/json" -d '{"name":"itemX","price":19.99}' | jq .
+curl -s http://127.0.0.1:5000/items | jq .
+
+0.37 Usuń przedmiot z listy
+curl -i -X DELETE http://127.0.0.1:5000/items/3
+curl -s http://127.0.0.1:5000/items | jq .
+
+0.38 Znajdź najdroższy przedmiot
+curl -s http://127.0.0.1:5000/items | jq 'max_by(.price)'
+
+0.39 Podnieś ceny wszystkich przedmiotów o 10%
+curl -s http://127.0.0.1:5000/items | jq 'map(.price = ((.price * 1.1 * 100 | round) / 100))'
+
+0.40 Zbuduj uproszczoną listę użytkowników
+curl -s http://127.0.0.1:5000/users | jq '[.[] | {name, age}]'
+
+0.41 Połącz hobby Alice w jeden tekst
+curl -s http://127.0.0.1:5000/user/alice | jq -r '.hobbies | join(", ")'
+
+0.42 Wyciągnij pierwszy i ostatni przedmiot
+curl -s http://127.0.0.1:5000/items | jq '[.[0], .[-1]]'
+
+0.43 Sprawdź, czy istnieje bardzo drogi przedmiot
+curl -s http://127.0.0.1:5000/items | jq 'any(.[]; .price > 100)'
+
+0.44 Utwórz kolejny przedmiot
+curl -s -X POST http://127.0.0.1:5000/items -H "Content-Type: application/json" -d '{"name":"bonusItem","price":12.50}' | jq .
+curl -s http://127.0.0.1:5000/items | jq .
+
+0.45 Zaktualizuj kolejny przedmiot
+curl -s -X PUT http://127.0.0.1:5000/items/2 -H "Content-Type: application/json" -d '{"name":"superItem","price":89.90}' | jq .
+curl -s http://127.0.0.1:5000/items | jq .
+
+0.46 Prześlij plik i odczytaj nagłówek Location
+curl -i -X DELETE http://127.0.0.1:5000/ex2
+echo "plik pierwszy" > plik1.txt
+curl -i -X POST http://127.0.0.1:5000/ex2 -F "file=@plik1.txt"
+
+0.47 Spróbuj przesłać drugi plik bez usuwania pierwszego Slot na plik jest zajęty przez plik z zadania
+0.46 – nie usuwaj go jeszcze
+echo "plik drugi" > plik2.txt
+curl -i -X POST http://127.0.0.1:5000/ex2 -F "file=@plik2.txt"
+
+0.48 Usuń plik i potwierdź, że slot jest pusty
+curl -i -X DELETE http://127.0.0.1:5000/ex2
+curl -i http://127.0.0.1:5000/ex2
